@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EventHub — Discover Events Near You</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="profile-dropdown.css" />
+  <link rel="stylesheet" href="home-animations.css" />
+  <link rel="stylesheet" href="header-footer-premium.css" />
+  <link rel="stylesheet" href="header-responsive.css" />
+  <link rel="stylesheet" href="auth-modal.css" />
+  <link rel="stylesheet" href="responsive.css" />
+  <link rel="stylesheet" href="header-spacing-fix.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="auth-sync.js"></script>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">
+      <span class="logo-icon">🎟</span>
+      <span class="logo-text">EventHub</span>
+    </a>
+
+    <!-- Hamburger Menu Button (Mobile Only) -->
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav class="nav" id="navMenu">
+      <a href="index.html" class="active">Home</a>
+      <a href="events.html">Events</a>
+      <a href="postevent.html">Post Event</a>
+      <a href="my-bookings.html">My Bookings</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <div class="header-actions" id="headerActions">
+      <a class="btn" id="loginBtn" onclick="openAuthModal('login')" style="cursor:pointer;">Login</a>
+      <a class="btn btn-primary" id="signupBtn" onclick="openAuthModal('signup')" style="cursor:pointer;">Sign Up</a>
+      
+      <!-- Profile Menu (Hidden by default) -->
+      <div class="profile-menu" id="profileMenu" style="display:none;">
+        <img src="https://ui-avatars.com/api/?name=User&background=ff2d55&color=fff" alt="Profile" class="profile-avatar" id="profileAvatar">
+        
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-header">
+            <img src="https://ui-avatars.com/api/?name=User&background=ff2d55&color=fff" alt="Profile" id="dropdownAvatar">
+            <div class="profile-info">
+              <h4 id="userName">User Name</h4>
+              <p><span style="opacity:0.7;">📧</span> <span id="userEmail">user@email.com</span></p>
+              <p><span style="opacity:0.7;">📱</span> <span id="userPhone">+91 1234567890</span></p>
+            </div>
+          </div>
+          
+          <div class="profile-actions">
+            <a href="my-bookings.html">📋 My Bookings</a>
+            <a href="saved-events.html">❤️ Saved Events</a>
+            <a href="my-events.html">📊 My Events</a>
+            <a href="postevent.html">➕ Post Event</a>
+            <button onclick="uploadProfileImage()">📷 Change Photo</button>
+          </div>
+          
+          <div class="profile-footer">
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- AUTH MODAL -->
+<div class="auth-modal" id="authModal">
+  <div class="auth-modal-content">
+    <button class="auth-close" onclick="closeAuthModal()">&times;</button>
+    <div class="auth-modal-body" id="authModalBody">
+      <!-- Content will be injected here -->
+    </div>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="hero-left">
+    <h1>Discover Events That Match Your Vibe</h1>
+    <p class="lead">Concerts • Festivals • Workshops • Conferences • Sports</p>
+
+    <div class="cta-row">
+      <input id="cityInput" class="input-compact" placeholder="Enter City (e.g. Mumbai)" />
+      <input id="countryInput" class="input-compact" placeholder="Enter Country (e.g. India)" />
+      <button onclick="goToEvents()" class="btn btn-primary">Search Events</button>
+    </div>
+    
+    <!-- Stats Counter -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-number" data-target="10000">0</div>
+        <div class="stat-label">Events Hosted</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="50000">0</div>
+        <div class="stat-label">Happy Customers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="100">0</div>
+        <div class="stat-label">Cities Covered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ONGOING EVENTS ================= -->
+<section class="container">
+  <h2 class="section-title">🔥 Ongoing Events <span style="font-size:14px;color:#ffa500;font-weight:normal;">(Within 30 Days)</span></h2>
+  <div id="ongoingEventsContainer" class="events-grid">
+    <p style="text-align:center;color:#aaa;">Loading ongoing events...</p>
+  </div>
+</section>
+
+<!-- ================= UPCOMING EVENTS ================= -->
+<section class="container">
+  <h2 class="section-title">📅 Upcoming Events <span style="font-size:14px;color:#2196f3;font-weight:normal;">(30+ Days Away)</span></h2>
+  <div id="upcomingEventsContainer" class="events-grid">
+    <p style="text-align:center;color:#aaa;">Loading upcoming events...</p>
+  </div>
+</section>
+
+<!-- ================= EXPERIENCE ================= -->
+<section class="experience">
+  <h2>The EventHub Experience</h2>
+
+  <div class="exp-grid">
+    <div class="exp-card">
+      <h3>🎯 Smart Discovery</h3>
+      <p>Find events based on your city and interests instantly.</p>
+    </div>
+    <div class="exp-card">
+      <h3>⚡ Instant Booking</h3>
+      <p>Secure checkout and instant ticket confirmation.</p>
+    </div>
+    <div class="exp-card">
+      <h3>🛠 Easy Hosting</h3>
+      <p>Post and manage your events easily.</p>
+    </div>
+    <div class="exp-card">
+      <h3>🔐 Trusted Platform</h3>
+      <p>Safe payments and verified events.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REVIEWS ================= -->
+<section class="reviews">
+  <h2>What Our Users Say</h2>
+
+  <div class="reviews-grid">
+    <div class="review-card">
+      “Booked tickets in 30 seconds. Super smooth!”
+      <div class="review-user">Riya — Mumbai</div>
+    </div>
+
+    <div class="review-card">
+      “Posted my workshop and sold out in 3 days.”
+      <div class="review-user">Arjun — Bangalore</div>
+    </div>
+
+    <div class="review-card">
+      “Found amazing events I didn’t know existed.”
+      <div class="review-user">Meera — Delhi</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT + FAQ ================= -->
+<!-- ================= ABOUT US ================= -->
+<section id="about" class="about-section">
+  <div class="container">
+    <h2 class="section-title">About EventHub</h2>
+    <p class="about-lead">
+      EventHub is a modern platform designed to help people discover, book, and host
+      amazing events around them. From concerts and tech conferences to food festivals
+      and workshops — we connect you with experiences that match your vibe.
+    </p>
+
+    <div class="about-grid">
+      <div class="about-box">
+        <h3>🎯 Our Mission</h3>
+        <p>Make event discovery simple, fast, and enjoyable for everyone.</p>
+      </div>
+      <div class="about-box">
+        <h3>🚀 What We Offer</h3>
+        <p>A secure and easy way to explore events and book tickets instantly.</p>
+      </div>
+      <div class="about-box">
+        <h3>🤝 For Organizers</h3>
+        <p>Post events, manage bookings, and reach the right audience effortlessly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= FAQ ================= -->
+<section id="faq" class="faq-section">
+  <div class="container">
+    <h2 class="section-title">Frequently Asked Questions</h2>
+
+    <div class="faq-item">
+      <button class="faq-question">
+        How do I book tickets?
+        <span class="arrow">➜</span>
+      </button>
+      <div class="faq-answer">
+        Select your event, choose tickets, complete payment and receive instant confirmation.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">
+        Can I cancel my booking?
+        <span class="arrow">➜</span>
+      </button>
+      <div class="faq-answer">
+        Yes, you can cancel before the event date from the My Bookings page.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">
+        Can I host my own event?
+        <span class="arrow">➜</span>
+      </button>
+      <div class="faq-answer">
+        Absolutely. Use the Post Event page to publish and manage your event.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="#about">About Us</a>
+      <a href="#faq">FAQs</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" onclick="showPrivacy(); return false;">Privacy</a>
+      <a href="#" onclick="showTerms(); return false;">Terms</a>
+    </div>
+    <div class="copy">© 2026 EventHub. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- Scroll Progress Indicator -->
+<div class="scroll-indicator" id="scrollIndicator"></div>
+
+<!-- Floating Scroll to Top Button -->
+<div class="fab-scroll-top" id="scrollTopBtn"></div>
+
+<script>
+// Scroll Progress Indicator
+window.addEventListener('scroll', () => {
+  const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  document.getElementById('scrollIndicator').style.width = scrolled + '%';
+  
+  // Show/hide scroll to top button
+  const scrollTopBtn = document.getElementById('scrollTopBtn');
+  if (winScroll > 300) {
+    scrollTopBtn.classList.add('show');
+  } else {
+    scrollTopBtn.classList.remove('show');
+  }
+});
+
+// Scroll to top functionality
+document.getElementById('scrollTopBtn').addEventListener('click', () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+});
+</script>
+
+<script>
+// Auth Modal Functions
+function openAuthModal(type) {
+  const modal = document.getElementById('authModal');
+  const body = document.getElementById('authModalBody');
+  
+  if (type === 'login') {
+    body.innerHTML = `
+      <h2>Welcome Back! 👋</h2>
+      <p>Login to access your account</p>
+      
+      <div class="social-login">
+        <button class="social-btn" onclick="alert('Google login coming soon!')">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <button class="social-btn" onclick="alert('Facebook login coming soon!')">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Continue with Facebook
+        </button>
+      </div>
+      
+      <div class="divider"><span>OR</span></div>
+      
+      <input type="email" class="auth-input" id="loginEmail" placeholder="Email Address">
+      <div class="password-field">
+        <input type="password" class="auth-input" id="loginPassword" placeholder="Password">
+        <span class="password-toggle" onclick="togglePasswordField('loginPassword')">👁️</span>
+      </div>
+      
+      <button class="auth-submit" onclick="handleLogin()">Login</button>
+      
+      <div class="auth-switch">
+        Don't have an account? <a onclick="openAuthModal('signup')">Sign Up</a>
+      </div>
+    `;
+  } else {
+    body.innerHTML = `
+      <h2>Create Account ✨</h2>
+      <p>Join EventHub today</p>
+      
+      <div class="social-login">
+        <button class="social-btn" onclick="alert('Google signup coming soon!')">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <button class="social-btn" onclick="alert('Facebook signup coming soon!')">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Continue with Facebook
+        </button>
+      </div>
+      
+      <div class="divider"><span>OR</span></div>
+      
+      <input type="text" class="auth-input" id="signupName" placeholder="Full Name">
+      <input type="email" class="auth-input" id="signupEmail" placeholder="Email Address">
+      <input type="tel" class="auth-input" id="signupPhone" placeholder="Phone Number">
+      <input type="text" class="auth-input" id="signupCountry" placeholder="Country" list="countryList">
+      <datalist id="countryList">
+        <option value="India">
+        <option value="USA">
+        <option value="UK">
+        <option value="UAE">
+        <option value="Singapore">
+      </datalist>
+      <input type="text" class="auth-input" id="signupCity" placeholder="City" list="cityList">
+      <datalist id="cityList">
+        <option value="Mumbai">
+        <option value="Delhi">
+        <option value="Bangalore">
+        <option value="Hyderabad">
+        <option value="Chennai">
+      </datalist>
+      <div class="password-field">
+        <input type="password" class="auth-input" id="signupPassword" placeholder="Password">
+        <span class="password-toggle" onclick="togglePasswordField('signupPassword')">👁️</span>
+      </div>
+      <div class="password-field">
+        <input type="password" class="auth-input" id="signupConfirmPassword" placeholder="Confirm Password">
+        <span class="password-toggle" onclick="togglePasswordField('signupConfirmPassword')">👁️</span>
+      </div>
+      
+      <button class="auth-submit" onclick="handleSignup()">Create Account</button>
+      
+      <div class="auth-switch">
+        Already have an account? <a onclick="openAuthModal('login')">Login</a>
+      </div>
+    `;
+  }
+  
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById('authModal');
+  modal.classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function togglePasswordField(id) {
+  const field = document.getElementById(id);
+  field.type = field.type === 'password' ? 'text' : 'password';
+}
+
+async function handleLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  
+  if (!email || !password) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Missing Information',
+      text: 'Please fill all fields',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff'
+    });
+    return;
+  }
+  
+  try {
+    const response = await fetch('api_login.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      localStorage.setItem('user', JSON.stringify(result.user));
+      localStorage.setItem('userId', result.user.id);
+      
+      Swal.fire({
+        icon: 'success',
+        title: 'Welcome Back!',
+        text: 'Login successful',
+        timer: 1500,
+        showConfirmButton: false,
+        background: '#0f1528',
+        color: '#fff'
+      }).then(() => {
+        closeAuthModal();
+        window.location.reload();
+      });
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Login Failed',
+        text: result.message,
+        confirmButtonColor: '#ff2d55',
+        background: '#0f1528',
+        color: '#fff'
+      });
+    }
+  } catch (error) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Connection Error',
+      text: 'Cannot connect to server',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff'
+    });
+  }
+}
+
+async function handleSignup() {
+  const name = document.getElementById('signupName').value;
+  const email = document.getElementById('signupEmail').value;
+  const phone = document.getElementById('signupPhone').value;
+  const country = document.getElementById('signupCountry').value;
+  const city = document.getElementById('signupCity').value;
+  const password = document.getElementById('signupPassword').value;
+  const confirmPassword = document.getElementById('signupConfirmPassword').value;
+  
+  if (!name || !email || !phone || !country || !city || !password || !confirmPassword) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Missing Information',
+      text: 'Please fill all fields',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff'
+    });
+    return;
+  }
+  
+  if (password !== confirmPassword) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Password Mismatch',
+      text: 'Passwords do not match',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff'
+    });
+    return;
+  }
+  
+  try {
+    const response = await fetch('api_signup.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name, email, phone, country, city, password})
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      Swal.fire({
+        icon: 'success',
+        title: 'Account Created!',
+        text: 'Welcome to EventHub',
+        timer: 1500,
+        showConfirmButton: false,
+        background: '#0f1528',
+        color: '#fff'
+      }).then(() => {
+        openAuthModal('login');
+      });
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Signup Failed',
+        text: result.message,
+        confirmButtonColor: '#ff2d55',
+        background: '#0f1528',
+        color: '#fff'
+      });
+    }
+  } catch (error) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Connection Error',
+      text: 'Cannot connect to server',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff'
+    });
+  }
+}
+
+// Close modal on outside click
+document.addEventListener('click', (e) => {
+  const modal = document.getElementById('authModal');
+  if (e.target === modal) {
+    closeAuthModal();
+  }
+});
+
+// Mobile Menu Toggle
+function toggleMobileMenu() {
+  const nav = document.getElementById('navMenu');
+  const hamburger = document.getElementById('hamburgerBtn');
+  nav.classList.toggle('active');
+  hamburger.classList.toggle('active');
+}
+
+// Close menu when clicking outside
+document.addEventListener('click', (e) => {
+  const nav = document.getElementById('navMenu');
+  const hamburger = document.getElementById('hamburgerBtn');
+  if (nav && hamburger && !nav.contains(e.target) && !hamburger.contains(e.target)) {
+    nav.classList.remove('active');
+    hamburger.classList.remove('active');
+  }
+});
+
+// Profile Dropdown & Session Management
+function checkUserSession() {
+  const user = JSON.parse(localStorage.getItem('user') || 'null');
+  
+  if (user && user.email) {
+    // User is logged in
+    document.getElementById('loginBtn').style.display = 'none';
+    document.getElementById('signupBtn').style.display = 'none';
+    document.getElementById('profileMenu').style.display = 'block';
+    
+    // Update profile info
+    document.getElementById('userName').textContent = user.name || 'User';
+    document.getElementById('userEmail').textContent = user.email;
+    document.getElementById('userPhone').textContent = user.phone || 'N/A';
+    
+    // Update avatars
+    const avatarUrl = user.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'User')}&background=ff2d55&color=fff`;
+    document.getElementById('profileAvatar').src = avatarUrl;
+    document.getElementById('dropdownAvatar').src = avatarUrl;
+  } else {
+    // User is not logged in
+    document.getElementById('loginBtn').style.display = 'inline-block';
+    document.getElementById('signupBtn').style.display = 'inline-block';
+    document.getElementById('profileMenu').style.display = 'none';
+  }
+}
+
+// Toggle dropdown
+document.addEventListener('DOMContentLoaded', () => {
+  checkUserSession();
+  
+  const avatar = document.getElementById('profileAvatar');
+  const dropdown = document.getElementById('profileDropdown');
+  
+  if (avatar) {
+    avatar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('show');
+    });
+  }
+  
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.profile-menu')) {
+      dropdown.classList.remove('show');
+    }
+  });
+});
+
+function logout() {
+  Swal.fire({
+    title: 'Logout?',
+    text: 'Are you sure you want to logout?',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#ff2d55',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Yes, logout',
+    cancelButtonText: 'Cancel',
+    background: '#0f1528',
+    color: '#fff',
+    customClass: {
+      popup: 'swal-custom'
+    }
+  }).then((result) => {
+    if (result.isConfirmed) {
+      localStorage.clear();
+      Swal.fire({
+        title: 'Logged Out!',
+        text: 'You have been successfully logged out.',
+        icon: 'success',
+        confirmButtonColor: '#ff2d55',
+        background: '#0f1528',
+        color: '#fff',
+        timer: 2000,
+        showConfirmButton: false
+      }).then(() => {
+        window.location.reload();
+      });
+    }
+  });
+}
+
+function uploadProfileImage() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const imageData = event.target.result;
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        user.image = imageData;
+        localStorage.setItem('user', JSON.stringify(user));
+        
+        document.getElementById('profileAvatar').src = imageData;
+        document.getElementById('dropdownAvatar').src = imageData;
+        
+        Swal.fire({
+          title: 'Success!',
+          text: 'Profile photo updated successfully',
+          icon: 'success',
+          confirmButtonColor: '#ff2d55',
+          background: '#0f1528',
+          color: '#fff',
+          timer: 2000,
+          showConfirmButton: false
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  input.click();
+}
+
+function goToEvents(){
+  const city = document.getElementById("cityInput").value.trim();
+  const country = document.getElementById("countryInput").value.trim();
+
+  if(!city || !country){
+    Swal.fire({
+      icon: 'warning',
+      title: 'Missing Information',
+      text: 'Please enter both city and country',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff'
+    });
+    return;
+  }
+
+  localStorage.setItem("searchCity", city);
+  localStorage.setItem("searchCountry", country);
+  window.location.href = "events.html";
+}
+
+// Load events categorized by date
+async function loadHomeEvents() {
+  const ongoingContainer = document.getElementById('ongoingEventsContainer');
+  const upcomingContainer = document.getElementById('upcomingEventsContainer');
+  if (!ongoingContainer || !upcomingContainer) return;
+
+  try {
+    const response = await fetch('api_get_events.php');
+    const result = await response.json();
+
+    if (result.success && result.events.length > 0) {
+      const now = new Date();
+      const thirtyDaysFromNow = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000));
+      
+      const ongoingEvents = [];
+      const upcomingEvents = [];
+      
+      result.events.forEach(e => {
+        const eventDate = new Date(e.event_date || e.date);
+        if (eventDate <= thirtyDaysFromNow) {
+          ongoingEvents.push(e);
+        } else {
+          upcomingEvents.push(e);
+        }
+      });
+      
+      // Render ongoing events
+      if (ongoingEvents.length > 0) {
+        ongoingContainer.innerHTML = ongoingEvents.slice(0, 6).map(e => renderEventCard(e, true)).join('');
+      } else {
+        ongoingContainer.innerHTML = '<p style="text-align:center;color:#aaa;">No ongoing events</p>';
+      }
+      
+      // Render upcoming events
+      if (upcomingEvents.length > 0) {
+        upcomingContainer.innerHTML = upcomingEvents.slice(0, 6).map(e => renderEventCard(e, false)).join('');
+      } else {
+        upcomingContainer.innerHTML = '<p style="text-align:center;color:#aaa;">No upcoming events</p>';
+      }
+    } else {
+      ongoingContainer.innerHTML = '<p style="text-align:center;color:#aaa;">No events available</p>';
+      upcomingContainer.innerHTML = '<p style="text-align:center;color:#aaa;">No events available</p>';
+    }
+  } catch (error) {
+    console.error('Error loading events:', error);
+    ongoingContainer.innerHTML = '<p style="text-align:center;color:red;">Error loading events</p>';
+    upcomingContainer.innerHTML = '<p style="text-align:center;color:red;">Error loading events</p>';
+  }
+}
+
+function renderEventCard(e, isOngoing) {
+  const savedEvents = JSON.parse(localStorage.getItem('savedEvents') || '[]');
+  const isSaved = savedEvents.includes(e.id);
+  const badge = isOngoing ? '<span style="position:absolute;top:10px;left:10px;background:#ffa500;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;z-index:10;">🔥 ONGOING</span>' : '';
+  
+  return `
+    <article class="event-card" style="position:relative;">
+      ${badge}
+      <button onclick="toggleSaveEvent(${e.id}, event)" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.7);border:none;width:40px;height:40px;border-radius:50%;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center;transition:all 0.3s;" class="save-btn-${e.id}">
+        ${isSaved ? '❤️' : '🤍'}
+      </button>
+      <img src="${e.image || 'images/music.jpg'}" alt="${e.title}">
+      <div class="event-overlay">
+        <span class="event-tag">${e.type || 'Event'}</span>
+        <h3>${e.title}</h3>
+        <p>📍 ${e.city}</p>
+        <div class="event-bottom">
+          <span class="price">₹${e.price}</span>
+          <a href="#" onclick="bookEventFromHome(${e.id}); return false;" class="book-btn">Book Now</a>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function toggleSaveEvent(eventId, event) {
+  event.stopPropagation();
+  const userId = localStorage.getItem('userId');
+  
+  if (!userId) {
+    Swal.fire({
+      title: 'Login Required',
+      text: 'Please login to save events',
+      icon: 'warning',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff'
+    });
+    return;
+  }
+  
+  let savedEvents = JSON.parse(localStorage.getItem('savedEvents') || '[]');
+  const index = savedEvents.indexOf(eventId);
+  
+  if (index > -1) {
+    savedEvents.splice(index, 1);
+    document.querySelector(`.save-btn-${eventId}`).innerHTML = '🤍';
+    Swal.fire({
+      title: 'Removed!',
+      text: 'Event removed from saved list',
+      icon: 'info',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff',
+      timer: 1500,
+      showConfirmButton: false
+    });
+  } else {
+    savedEvents.push(eventId);
+    document.querySelector(`.save-btn-${eventId}`).innerHTML = '❤️';
+    
+    // Track save for admin
+    trackEventSave(eventId, userId);
+    
+    Swal.fire({
+      title: 'Saved!',
+      text: 'Event added to your saved list',
+      icon: 'success',
+      confirmButtonColor: '#ff2d55',
+      background: '#0f1528',
+      color: '#fff',
+      timer: 1500,
+      showConfirmButton: false
+    });
+  }
+  
+  localStorage.setItem('savedEvents', JSON.stringify(savedEvents));
+}
+
+async function trackEventSave(eventId, userId) {
+  try {
+    await fetch('api_track_save.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event_id: eventId, user_id: userId })
+    });
+  } catch (error) {
+    console.error('Error tracking save:', error);
+  }
+}
+
+function bookEventFromHome(eventId) {
+  localStorage.setItem('selectedEventId', eventId);
+  window.location.href = 'booking-details.html';
+}
+
+loadHomeEvents();
+
+// Animated Counter
+function animateCounter() {
+  const counters = document.querySelectorAll('.stat-number');
+  counters.forEach(counter => {
+    const target = +counter.getAttribute('data-target');
+    const duration = 2000;
+    const increment = target / (duration / 16);
+    let current = 0;
+    
+    const updateCounter = () => {
+      current += increment;
+      if (current < target) {
+        counter.textContent = Math.floor(current).toLocaleString();
+        requestAnimationFrame(updateCounter);
+      } else {
+        counter.textContent = target.toLocaleString() + '+';
+      }
+    };
+    updateCounter();
+  });
+}
+
+// Trigger counter when visible
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateCounter();
+      observer.unobserve(entry.target);
+    }
+  });
+});
+
+const statsRow = document.querySelector('.stats-row');
+if (statsRow) observer.observe(statsRow);
+
+function showPrivacy() {
+  Swal.fire({
+    title: '🔒 Privacy Policy',
+    html: `
+      <div style="text-align:left;padding:20px;background:#0f1528;border-radius:12px;max-height:400px;overflow-y:auto;">
+        <h3 style="color:#ff2d55;margin-bottom:15px;">EventHub Privacy Policy</h3>
+        <p style="color:#a8b2d1;margin-bottom:15px;">Last Updated: January 2026</p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">1. Information We Collect</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          We collect information you provide directly to us, including:
+          <ul style="margin-top:10px;padding-left:20px;">
+            <li>Name, email address, and phone number</li>
+            <li>Payment information for ticket purchases</li>
+            <li>Event preferences and booking history</li>
+            <li>Profile photos and personal details</li>
+          </ul>
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">2. How We Use Your Information</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          We use the information we collect to:
+          <ul style="margin-top:10px;padding-left:20px;">
+            <li>Process your event bookings and payments</li>
+            <li>Send booking confirmations and updates</li>
+            <li>Improve our services and user experience</li>
+            <li>Communicate about events and promotions</li>
+          </ul>
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">3. Data Security</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          We implement appropriate security measures to protect your personal information from unauthorized access, alteration, or disclosure.
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">4. Your Rights</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          You have the right to:
+          <ul style="margin-top:10px;padding-left:20px;">
+            <li>Access your personal data</li>
+            <li>Request data correction or deletion</li>
+            <li>Opt-out of marketing communications</li>
+            <li>Export your data</li>
+          </ul>
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">5. Contact Us</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          For privacy concerns, contact us at: privacy@eventhub.com
+        </p>
+      </div>
+    `,
+    width: '700px',
+    confirmButtonColor: '#ff2d55',
+    confirmButtonText: 'I Understand',
+    background: '#0b1024',
+    color: '#fff',
+    customClass: {
+      popup: 'swal-custom'
+    }
+  });
+}
+
+function showTerms() {
+  Swal.fire({
+    title: '📜 Terms & Conditions',
+    html: `
+      <div style="text-align:left;padding:20px;background:#0f1528;border-radius:12px;max-height:400px;overflow-y:auto;">
+        <h3 style="color:#ff2d55;margin-bottom:15px;">EventHub Terms of Service</h3>
+        <p style="color:#a8b2d1;margin-bottom:15px;">Last Updated: January 2026</p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">1. Acceptance of Terms</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          By accessing and using EventHub, you accept and agree to be bound by these Terms and Conditions.
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">2. User Accounts</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          <ul style="margin-top:10px;padding-left:20px;">
+            <li>You must be 18+ years old to create an account</li>
+            <li>You are responsible for maintaining account security</li>
+            <li>One account per person</li>
+            <li>Provide accurate and complete information</li>
+          </ul>
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">3. Ticket Purchases</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          <ul style="margin-top:10px;padding-left:20px;">
+            <li>All ticket sales are final unless event is cancelled</li>
+            <li>Prices are subject to change without notice</li>
+            <li>Tickets are non-transferable unless stated otherwise</li>
+            <li>GST and service charges apply</li>
+          </ul>
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">4. Event Posting</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          Event organizers must:
+          <ul style="margin-top:10px;padding-left:20px;">
+            <li>Provide accurate event information</li>
+            <li>Have necessary permits and licenses</li>
+            <li>Honor all ticket sales</li>
+            <li>Comply with local laws and regulations</li>
+          </ul>
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">5. Cancellation & Refunds</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          <ul style="margin-top:10px;padding-left:20px;">
+            <li>Same-day cancellation: 10% deduction</li>
+            <li>Cancel before event date: Full refund</li>
+            <li>Refunds processed within 5-7 working days</li>
+            <li>Event organizer cancellations: Full refund</li>
+          </ul>
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">6. Prohibited Activities</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          Users may not:
+          <ul style="margin-top:10px;padding-left:20px;">
+            <li>Post fraudulent or misleading events</li>
+            <li>Resell tickets at inflated prices</li>
+            <li>Use automated systems to purchase tickets</li>
+            <li>Violate any applicable laws</li>
+          </ul>
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">7. Limitation of Liability</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          EventHub is not responsible for event quality, safety, or organizer actions. We act as a platform connecting users and organizers.
+        </p>
+        
+        <h4 style="color:#fff;margin-top:20px;margin-bottom:10px;">8. Contact</h4>
+        <p style="color:#a8b2d1;line-height:1.6;">
+          Questions? Contact us at: support@eventhub.com
+        </p>
+      </div>
+    `,
+    width: '700px',
+    confirmButtonColor: '#ff2d55',
+    confirmButtonText: 'I Agree',
+    background: '#0b1024',
+    color: '#fff',
+    customClass: {
+      popup: 'swal-custom'
+    }
+  });
+}
+</script>
+
+<script>
+// Header scroll effect
+window.addEventListener('scroll', () => {
+  const header = document.querySelector('.site-header');
+  if (window.scrollY > 50) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
+  }
+});
+</script>
+
+<script>
+// FAQ accordion
+document.querySelectorAll(".faq-question").forEach(q => {
+  q.addEventListener("click", () => {
+    const item = q.parentElement;
+    const answer = item.querySelector(".faq-answer");
+    const arrow = q.querySelector(".arrow");
+
+    document.querySelectorAll(".faq-answer").forEach(a => a.style.maxHeight = null);
+    document.querySelectorAll(".faq-question").forEach(btn => btn.classList.remove("active"));
+    document.querySelectorAll(".arrow").forEach(ar => ar.style.transform = "rotate(0deg)");
+
+    if (!item.classList.contains("open")) {
+      answer.style.maxHeight = answer.scrollHeight + "px";
+      q.classList.add("active");
+      arrow.style.transform = "rotate(90deg)";
+      item.classList.add("open");
+    } else {
+      item.classList.remove("open");
+    }
+  });
+});
+</script>
+
+<script src="app.js"></script>
+
+</body>
+</html>
+
+<style>
+.swal-custom {
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 45, 85, 0.3) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8) !important;
+}
+</style>

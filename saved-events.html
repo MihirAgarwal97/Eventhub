@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EventHub - Saved Events</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="header-pro.css">
+  <link rel="stylesheet" href="header-layout.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="auth-sync.js"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">
+      <span class="logo-icon">🎟</span>
+      <span class="logo-text">EventHub</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="events.html">Events</a>
+      <a href="postevent.html">Post Event</a>
+      <a href="my-bookings.html">My Bookings</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="login.html">Login</a>
+    </div>
+  </div>
+</header>
+
+<!-- SAVED EVENTS SECTION -->
+<section class="bookings-section">
+  <h2 class="section-title">❤️ Saved Events</h2>
+  <div id="savedEventsContainer" class="booking-grid">
+    <p style="text-align:center;color:#aaa;">Loading saved events...</p>
+  </div>
+</section>
+
+<script src="app.js"></script>
+
+<script>
+async function loadSavedEvents() {
+  const container = document.getElementById('savedEventsContainer');
+  if (!container) return;
+
+  const savedEventIds = JSON.parse(localStorage.getItem('savedEvents') || '[]');
+  
+  if (savedEventIds.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:60px 20px;">
+        <h3 style="color:#fff;margin-bottom:15px;">No Saved Events</h3>
+        <p style="color:#a8b2d1;margin-bottom:25px;">Start saving events you're interested in!</p>
+        <a href="events.html" class="btn btn-primary">Browse Events</a>
+      </div>
+    `;
+    return;
+  }
+
+  try {
+    const response = await fetch('api_get_events.php');
+    const result = await response.json();
+
+    if (result.success) {
+      const savedEvents = result.events.filter(e => savedEventIds.includes(e.id));
+      
+      if (savedEvents.length > 0) {
+        container.innerHTML = savedEvents.map(e => `
+          <div class="event-card" style="position:relative;height:auto;">
+            <img src="${e.image || 'images/music.jpg'}" alt="${e.title}" style="width:100%;height:200px;object-fit:cover;">
+            <div style="padding:20px;">
+              <h3 style="margin-bottom:10px;color:#fff;">${e.title}</h3>
+              <p style="margin:5px 0;color:#a8b2d1;">📍 ${e.city} • ${e.type}</p>
+              <p style="margin:5px 0;color:#a8b2d1;">📅 ${new Date(e.event_date || e.date).toLocaleDateString()}</p>
+              <p style="margin:5px 0;color:#a8b2d1;">💰 ₹${e.price}</p>
+              
+              <div style="display:flex;gap:8px;margin-top:15px;">
+                <button onclick="bookEvent(${e.id})" style="flex:1;padding:10px;background:#ff2d55;border:none;color:white;border-radius:8px;cursor:pointer;font-weight:600;">
+                  🎟 Book Now
+                </button>
+                <button onclick="removeSaved(${e.id})" style="flex:1;padding:10px;background:#ef4444;border:none;color:white;border-radius:8px;cursor:pointer;font-weight:600;">
+                  ❌ Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        container.innerHTML = '<p style="text-align:center;color:#aaa;">Saved events not found</p>';
+      }
+    }
+  } catch (error) {
+    console.error('Error loading saved events:', error);
+    container.innerHTML = '<p style="text-align:center;color:red;">Error loading events</p>';
+  }
+}
+
+function bookEvent(eventId) {
+  localStorage.setItem('selectedEventId', eventId);
+  window.location.href = 'booking-details.html';
+}
+
+function removeSaved(eventId) {
+  let savedEvents = JSON.parse(localStorage.getItem('savedEvents') || '[]');
+  savedEvents = savedEvents.filter(id => id !== eventId);
+  localStorage.setItem('savedEvents', JSON.stringify(savedEvents));
+  
+  Swal.fire({
+    title: 'Removed!',
+    text: 'Event removed from saved list',
+    icon: 'success',
+    confirmButtonColor: '#ff2d55',
+    background: '#0f1528',
+    color: '#fff',
+    timer: 1500,
+    showConfirmButton: false
+  }).then(() => loadSavedEvents());
+}
+
+loadSavedEvents();
+</script>
+
+</body>
+</html>

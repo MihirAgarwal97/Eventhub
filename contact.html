@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contact Us | EventHub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="auth-sync.js"></script>
+
+</head>
+<body>
+
+<header>
+  <div class="logo">🎟 EventHub</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="events.html">Events</a>
+    <a href="my-bookings.html">My Bookings</a>
+    <a href="contact.html" class="active">Contact</a>
+  </nav>
+</header>
+
+<section class="contact-section">
+  <div class="contact-container">
+
+    <!-- LEFT INFO -->
+    <div class="contact-info animate-left">
+      <h2>Let’s Talk 👋</h2>
+      <p>
+        Have questions, feedback, or need support?  
+        We’re here to help you make your event experience unforgettable.
+      </p>
+
+      <div class="info-box">
+        <span>📧</span> support@eventhub.com
+      </div>
+      <div class="info-box">
+        <span>📞</span> +91 98765 43210
+      </div>
+      <div class="info-box">
+        <span>📍</span> India
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="contact-form animate-right">
+      <h3>Send us a message</h3>
+
+      <div class="input-group">
+        <input type="text" id="name" required>
+        <label>Your Name</label>
+      </div>
+
+      <div class="input-group">
+        <input type="email" id="email" required>
+        <label>Email Address</label>
+      </div>
+
+      <div class="input-group">
+        <textarea rows="4" id="message" required></textarea>
+        <label>Your Message</label>
+      </div>
+
+      <button class="contact-btn" onclick="sendMessage()">Send Message 🚀</button>
+    </div>
+
+  </div>
+</section>
+
+<script>
+async function sendMessage() {
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const message = document.getElementById('message').value;
+
+  if (!name || !email || !message) {
+    alert('Please fill all fields');
+    return;
+  }
+
+  try {
+    const response = await fetch('api_contact.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, message })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      alert('✅ Message sent successfully!');
+      document.getElementById('name').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('message').value = '';
+    } else {
+      alert('❌ ' + result.message);
+    }
+  } catch (error) {
+    alert('Error: ' + error.message);
+  }
+}
+</script>
+
+</body>
+</html>

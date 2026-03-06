@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Users | Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ADMIN HEADER -->
+<header class="site-header" style="background:rgba(139,0,0,.9);">
+  <div class="header-inner">
+    <a class="logo" href="admin-dashboard.html">🔐 Admin Panel</a>
+
+    <nav class="nav">
+      <a href="admin-dashboard.html">Dashboard</a>
+      <a href="admin-post-event.html">Post Event</a>
+      <a href="admin-manage-events.html">Manage Events</a>
+      <a href="admin-bookings.html">All Bookings</a>
+      <a href="admin-users.html" class="active">Users</a>
+      <a href="index.html" target="_blank" style="color:#ffd700;">🌐 View Website</a>
+    </nav>
+
+    <div class="header-actions">
+      <span style="color:white;margin-right:15px;">Admin</span>
+      <a class="btn btn-primary" href="#" onclick="adminLogout()">Logout</a>
+    </div>
+  </div>
+</header>
+
+<!-- USERS LIST -->
+<section class="container" style="padding-top:140px;">
+  <h2 class="section-title">All Users</h2>
+
+  <div id="usersContainer" style="margin-top:40px;">
+    <p style="text-align:center;color:#aaa;">Loading users...</p>
+  </div>
+</section>
+
+<script>
+// Check admin login
+if (localStorage.getItem("isAdminLoggedIn") !== "true") {
+  alert("Please login as admin");
+  window.location.href = "admin-login.html";
+}
+
+function adminLogout() {
+  if (confirm("Are you sure you want to logout?")) {
+    localStorage.removeItem("isAdminLoggedIn");
+    localStorage.removeItem("adminUsername");
+    window.location.href = "admin-login.html";
+  }
+}
+
+async function loadAllUsers() {
+  const container = document.getElementById("usersContainer");
+
+  try {
+    const response = await fetch('api_get_all_users.php');
+    const result = await response.json();
+
+    if (result.success && result.users.length > 0) {
+      container.innerHTML = `
+        <table style="width:100%;background:var(--card);border-radius:12px;overflow:hidden;">
+          <thead style="background:#1a1d3a;">
+            <tr>
+              <th style="padding:15px;text-align:left;">ID</th>
+              <th style="padding:15px;text-align:left;">Name</th>
+              <th style="padding:15px;text-align:left;">Email</th>
+              <th style="padding:15px;text-align:left;">Phone</th>
+              <th style="padding:15px;text-align:left;">City</th>
+              <th style="padding:15px;text-align:left;">Country</th>
+              <th style="padding:15px;text-align:left;">Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${result.users.map(u => `
+              <tr style="border-bottom:1px solid rgba(255,255,255,.05);">
+                <td style="padding:15px;">#${u.id}</td>
+                <td style="padding:15px;">${u.name}</td>
+                <td style="padding:15px;">${u.email}</td>
+                <td style="padding:15px;">${u.phone || 'N/A'}</td>
+                <td style="padding:15px;">${u.city || 'N/A'}</td>
+                <td style="padding:15px;">${u.country || 'N/A'}</td>
+                <td style="padding:15px;">${new Date(u.created_at).toLocaleDateString()}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    } else {
+      container.innerHTML = "<p style='text-align:center;color:#aaa;'>No users found</p>";
+    }
+  } catch (error) {
+    container.innerHTML = "<p style='text-align:center;color:red;'>Error loading users</p>";
+  }
+}
+
+loadAllUsers();
+</script>
+
+</body>
+</html>

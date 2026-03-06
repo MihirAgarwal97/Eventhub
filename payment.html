@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Payment | EventHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="header-pro.css" />
+  <link rel="stylesheet" href="header-layout.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+    
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+    
+    .payment-card {
+      background: linear-gradient(145deg, #0f1528, #1a2340);
+      border-radius: 20px;
+      padding: 30px;
+      border: 1px solid rgba(255, 45, 85, 0.2);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeInUp 0.6s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .payment-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 45, 85, 0.1), transparent);
+      animation: shimmer 3s infinite;
+    }
+    
+    .payment-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 60px rgba(255, 45, 85, 0.3);
+      border-color: rgba(255, 45, 85, 0.5);
+    }
+    
+    .payment-card h3 {
+      color: #fff;
+      margin-bottom: 15px;
+      font-size: 22px;
+    }
+    
+    .payment-card p {
+      color: #a8b2d1;
+      margin-bottom: 20px;
+    }
+    
+    .payment-input {
+      width: 100%;
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #0c1224;
+      color: white;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+    
+    .payment-input:focus {
+      outline: none;
+      border-color: #ff2d55;
+      box-shadow: 0 0 0 3px rgba(255, 45, 85, 0.2);
+    }
+    
+    .qr-container {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      margin: 20px 0;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      animation: pulse 2s infinite;
+    }
+    
+    .qr-container img {
+      max-width: 220px;
+      height: 220px;
+      border-radius: 12px;
+      display: block;
+      margin: 0 auto;
+    }
+    
+    .payment-amount {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 30px;
+      background: linear-gradient(135deg, rgba(255, 45, 85, 0.1), rgba(255, 123, 154, 0.1));
+      border-radius: 20px;
+      border: 2px solid rgba(255, 45, 85, 0.3);
+      animation: fadeInUp 0.4s ease;
+    }
+    
+    .payment-amount h3 {
+      color: #ff2d55;
+      font-size: 36px;
+      margin: 0;
+      animation: pulse 2s infinite;
+    }
+    
+    .pay-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #ff2d55, #ff7b9a);
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 15px;
+      box-shadow: 0 10px 30px rgba(255, 45, 85, 0.4);
+    }
+    
+    .pay-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(255, 45, 85, 0.6);
+    }
+    
+    .pay-btn:active {
+      transform: translateY(0);
+    }
+    
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 30px;
+      margin-top: 30px;
+    }
+    
+    .payment-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">
+        <span class="logo-icon">🎟</span>
+        <span class="logo-text">EventHub</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="events.html">Events</a>
+        <a href="postevent.html">Post Event</a>
+        <a href="my-bookings.html">My Bookings</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn" href="login.html">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="bookings-section" id="paymentRoot">
+    <h2 class="section-title">💳 Secure Payment</h2>
+    
+    <div class="payment-amount">
+      <h3>Total Amount: ₹<span id="payAmount">0</span></h3>
+      <p style="color:#a8b2d1;margin-top:10px;font-size:14px;">🔒 Secure & Encrypted Payment</p>
+    </div>
+
+    <div class="payment-grid">
+      
+      <!-- UPI PAYMENT -->
+      <div class="payment-card" style="animation-delay:0.1s;">
+        <span class="payment-icon">💳</span>
+        <h3>UPI Payment</h3>
+        <p>Pay instantly using PhonePe, Google Pay, Paytm</p>
+        <input type="text" id="upiId" placeholder="Enter UPI ID (e.g. name@upi)" class="payment-input" />
+        <button class="pay-btn" onclick="mockPay('UPI')">Pay with UPI</button>
+      </div>
+
+      <!-- CARD PAYMENT -->
+      <div class="payment-card" style="animation-delay:0.2s;">
+        <span class="payment-icon">💳</span>
+        <h3>Card / Net Banking</h3>
+        <p>Secure credit/debit card payments</p>
+        <input type="text" placeholder="Card Number" class="payment-input" />
+        <input type="text" placeholder="Name on Card" class="payment-input" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input type="text" placeholder="MM/YY" class="payment-input" />
+          <input type="text" placeholder="CVV" class="payment-input" />
+        </div>
+        <button class="pay-btn" onclick="mockPay('Card')">Pay with Card</button>
+      </div>
+
+      <!-- QR CODE PAYMENT -->
+      <div class="payment-card" style="animation-delay:0.3s;">
+        <span class="payment-icon">📱</span>
+        <h3>Scan & Pay (QR Code)</h3>
+        <p>Scan with Google Pay, PhonePe, Paytm</p>
+        <div class="qr-container">
+          <img id="qrCode" src="" alt="QR Code" onerror="this.src='https://via.placeholder.com/220x220?text=QR+Code'" />
+          <p style="color:#333;margin-top:15px;font-size:14px;font-weight:600;">Scan to Pay ₹<span id="qrAmount">0</span></p>
+        </div>
+        <button class="pay-btn" onclick="mockPay('QR')">✓ I have paid</button>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+  // Get payment amount from localStorage
+  window.addEventListener('DOMContentLoaded', () => {
+    const amount = localStorage.getItem('paymentAmount') || '0';
+    document.getElementById('payAmount').innerText = amount;
+    document.getElementById('qrAmount').innerText = amount;
+    
+    // Generate UPI QR Code
+    const upiId = 'eventhub@paytm'; // Replace with your UPI ID
+    const name = 'EventHub';
+    const upiString = `upi://pay?pa=${upiId}&pn=${name}&am=${amount}&cu=INR`;
+    
+    // Generate QR using Google Charts API
+    const qrUrl = `https://chart.googleapis.com/chart?cht=qr&chs=220x220&chl=${encodeURIComponent(upiString)}`;
+    const qrImg = document.getElementById('qrCode');
+    qrImg.src = qrUrl;
+    
+    // Ensure QR loads properly
+    qrImg.onerror = function() {
+      this.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(upiString);
+    };
+  });
+  
+  function mockPay(method) {
+    Swal.fire({
+      title: 'Processing Payment...',
+      html: 'Please wait while we process your payment',
+      timer: 2000,
+      timerProgressBar: true,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+      background: '#0f1528',
+      color: '#fff'
+    }).then(async () => {
+      // Create booking after payment
+      const bookingData = JSON.parse(localStorage.getItem('pendingBooking') || '{}');
+      
+      if (!bookingData.event_id) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Booking data not found',
+          confirmButtonColor: '#ff2d55',
+          background: '#0f1528',
+          color: '#fff'
+        });
+        return;
+      }
+      
+      try {
+        const response = await fetch('api_create_booking.php', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(bookingData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Payment Successful!',
+            text: `Payment via ${method} completed successfully`,
+            confirmButtonColor: '#ff2d55',
+            background: '#0f1528',
+            color: '#fff'
+          }).then(() => {
+            localStorage.removeItem('selectedEventId');
+            localStorage.removeItem('paymentAmount');
+            localStorage.removeItem('pendingBooking');
+            window.location.replace('my-bookings.html');
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Booking Failed',
+            text: result.message,
+            confirmButtonColor: '#ff2d55',
+            background: '#0f1528',
+            color: '#fff'
+          });
+        }
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Failed to create booking',
+          confirmButtonColor: '#ff2d55',
+          background: '#0f1528',
+          color: '#fff'
+        });
+      }
+    });
+  }
+  </script>
+
+  <script src="app.js"></script>
+
+</body>
+</html>

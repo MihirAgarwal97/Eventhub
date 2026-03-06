@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EventHub - My Bookings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="auth-sync.js"></script>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo">EventHub</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="events.html">Events</a>
+      <a href="postevent.html">Post Event</a>
+      <a href="my-bookings.html" class="active">My Bookings</a>
+      <a href="contact.html">Contact</a>
+      <a href="login.html" class="login-btn">Login</a>
+    </nav>
+  </header>
+
+  <!-- MY BOOKINGS -->
+  <section class="bookings-section">
+    <h2 class="section-title">Your Bookings</h2>
+    <div id="myBookings" class="booking-grid">
+      <!-- Filled by app.js -->
+    </div>
+  </section>
+
+<script src="app.js"></script>
+
+</body>
+</html>

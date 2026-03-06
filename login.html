@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | EventHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth-premium.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="auth-body">
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <h2>Welcome Back 🎉</h2>
+
+    <input type="email" id="email" placeholder="Email Address" required>
+    
+    <div style="position:relative;">
+      <input type="password" id="password" placeholder="Password" required style="padding-right:45px;">
+      <span onclick="togglePassword()" style="position:absolute;right:15px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:20px;user-select:none;">👁️</span>
+    </div>
+
+    <button onclick="login()">Login</button>
+
+    <p>Don't have an account? <a href="signup.html">Register</a></p>
+
+    <div style="margin-top:25px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);text-align:center;">
+      <p style="margin-bottom:10px;color:#aaa;font-size:14px;">Are you an admin?</p>
+      <a href="admin-login.html" style="display:inline-block;padding:12px 30px;background:linear-gradient(135deg,#8b0000,#dc143c);color:white;text-decoration:none;border-radius:10px;font-weight:600;box-shadow:0 5px 15px rgba(139,0,0,.4);transition:.3s;">🔐 Admin Login</a>
+    </div>
+
+ </div>
+
+<script>
+function togglePassword() {
+  const passField = document.getElementById('password');
+  passField.type = passField.type === 'password' ? 'text' : 'password';
+}
+
+async function login(){
+  const email = document.getElementById("email").value;
+  const pass  = document.getElementById("password").value;
+
+  if(!email || !pass){
+    Swal.fire({
+      icon: 'warning',
+      title: 'Missing Information',
+      text: 'Please fill all fields',
+      confirmButtonColor: '#ff2d55'
+    });
+    return;
+  }
+
+  try {
+    const response = await fetch('api_login.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password: pass})
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      // Save complete user data
+      const userData = {
+        id: result.user.id,
+        name: result.user.name,
+        email: result.user.email,
+        phone: result.user.phone,
+        image: result.user.image || null
+      };
+      
+      localStorage.setItem('user', JSON.stringify(userData));
+      
+      // Also save individual items for backward compatibility
+      localStorage.setItem('userId', result.user.id);
+      localStorage.setItem('userName', result.user.name);
+      localStorage.setItem('userEmail', result.user.email);
+      localStorage.setItem('isLoggedIn', 'true');
+      
+      Swal.fire({
+        icon: 'success',
+        title: 'Login Successful!',
+        text: 'Welcome back to EventHub',
+        timer: 1500,
+        showConfirmButton: false
+      }).then(() => {
+        window.location.replace("index.html");
+      });
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Login Failed',
+        text: result.message,
+        confirmButtonColor: '#ff2d55'
+      });
+    }
+  } catch (error) {
+    console.error('Fetch error:', error);
+    Swal.fire({
+      icon: 'error',
+      title: 'Connection Error',
+      html: 'Cannot connect to server!<br><br>Please make sure:<br>1. XAMPP is running<br>2. You are using http://localhost/eventhub/<br>3. Apache and MySQL are started',
+      confirmButtonColor: '#ff2d55'
+    });
+  }
+}
+</script>
+
+</body>
+</html>

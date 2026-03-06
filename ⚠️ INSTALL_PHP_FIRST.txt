@@ -1,0 +1,73 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║     ⚠️  PHP IS NOT INSTALLED - INSTALL IT NOW! ⚠️           ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+Your website is NOT working because PHP is not installed!
+
+┌──────────────────────────────────────────────────────────────┐
+│  🚀 EASIEST SOLUTION: INSTALL XAMPP (RECOMMENDED)           │
+└──────────────────────────────────────────────────────────────┘
+
+Step 1: Download XAMPP
+   Go to: https://www.apachefriends.org/download.html
+   Download: XAMPP for Windows
+
+Step 2: Install XAMPP
+   - Run the installer
+   - Click "Next" through all steps
+   - Install to: C:\xampp
+
+Step 3: Start XAMPP
+   - Open "XAMPP Control Panel"
+   - Click "Start" next to Apache
+   - Click "Start" next to MySQL
+
+Step 4: Copy Your Project
+   - Copy your project folder to: C:\xampp\htdocs\
+   - Rename it to: eventhub
+
+Step 5: Open Browser
+   Go to: http://localhost/eventhub
+
+   ✅ YOUR WEBSITE WILL NOW WORK!
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  📋 AFTER INSTALLING XAMPP                                  │
+└──────────────────────────────────────────────────────────────┘
+
+1. Open XAMPP Control Panel
+2. Start Apache (for PHP)
+3. Start MySQL (for database)
+4. Go to: http://localhost/eventhub
+5. Everything works! ✅
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  🌐 YOUR NEW URL WILL BE                                    │
+└──────────────────────────────────────────────────────────────┘
+
+   http://localhost/eventhub
+
+   This will run your full website without any problems!
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  ✅ WHAT TO DO RIGHT NOW                                    │
+└──────────────────────────────────────────────────────────────┘
+
+1. Download XAMPP from: https://www.apachefriends.org/
+2. Install it
+3. Copy your project to: C:\xampp\htdocs\eventhub
+4. Start Apache and MySQL in XAMPP
+5. Go to: http://localhost/eventhub
+6. Done! ✅
+
+
+═══════════════════════════════════════════════════════════════
+
+DOWNLOAD XAMPP NOW: https://www.apachefriends.org/download.html
+
+═══════════════════════════════════════════════════════════════

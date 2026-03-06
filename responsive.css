@@ -1,0 +1,53 @@
+/* MOBILE RESPONSIVE FIX */
+@media (max-width: 767px) {
+  body { overflow-x: hidden !important; }
+  
+  .hero {
+    padding: 120px 20px 60px !important;
+    min-height: auto !important;
+  }
+  
+  .hero h1 { font-size: 32px !important; line-height: 1.2 !important; }
+  .lead { font-size: 14px !important; }
+  
+  .cta-row {
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  
+  .input-compact { width: 100% !important; }
+  .btn-primary { width: 100% !important; }
+  
+  .stats-row { grid-template-columns: 1fr !important; gap: 15px !important; }
+  .events-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+  .exp-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+  .reviews-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+  .about-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+  
+  .section-title { font-size: 24px !important; }
+  .container { padding: 60px 20px !important; }
+  .experience { padding: 60px 20px !important; }
+  .reviews { padding: 60px 20px !important; }
+  .about-section { padding: 100px 20px !important; }
+  .faq-section { padding: 60px 20px !important; }
+  
+  .footer-inner { flex-direction: column !important; text-align: center !important; }
+  .footer-links { flex-direction: column !important; gap: 10px !important; }
+  
+  .profile-dropdown {
+    position: fixed !important;
+    right: 10px !important;
+    left: 10px !important;
+    width: auto !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .header-inner { padding: 18px 30px !important; }
+  .hero { padding: 140px 30px 80px !important; }
+  .hero h1 { font-size: 48px !important; }
+  .events-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .exp-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .reviews-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}

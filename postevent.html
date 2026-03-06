@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>EventHub - Post Event</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="auth-sync.js"></script>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins,sans-serif;
+}
+
+/* ===== BACKGROUND ===== */
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(120deg,rgba(5,6,25,.95),rgba(30,0,45,.9)),
+    url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80");
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+}
+
+/* ===== HEADER ===== */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 50px;
+  background:rgba(0,0,0,.4);
+  backdrop-filter:blur(10px);
+}
+
+.logo{
+  font-size:1.6rem;
+  font-weight:700;
+  color:#ff3b8d;
+}
+
+nav a{
+  margin-left:18px;
+  color:#fff;
+  text-decoration:none;
+  font-weight:500;
+}
+
+nav a.active,
+nav a:hover{
+  color:#ff3b8d;
+}
+
+/* ===== HERO ===== */
+.hero-small{
+  padding:70px 20px;
+  text-align:center;
+}
+
+.hero-small h1{
+  font-size:2.4rem;
+  color:#ff3b8d;
+  text-shadow:0 0 20px rgba(255,59,141,.8);
+}
+
+.hero-small p{
+  margin-top:10px;
+  opacity:.9;
+}
+
+/* ===== FORM SECTION ===== */
+.form-section{
+  display:flex;
+  justify-content:center;
+  padding:40px 20px 80px;
+}
+
+.event-card{
+  width:100%;
+  max-width:550px;
+  background:rgba(15,18,40,.92);
+  border-radius:22px;
+  padding:35px;
+  box-shadow:0 0 50px rgba(255,59,141,.4);
+  animation:slideUp 1.1s ease;
+}
+
+.event-card h2{
+  text-align:center;
+  margin-bottom:22px;
+  color:#ff3b8d;
+}
+
+/* ===== INPUTS ===== */
+label{
+  font-size:.9rem;
+  opacity:.9;
+}
+
+input, select, textarea{
+  width:100%;
+  padding:14px;
+  margin:8px 0 16px;
+  border:none;
+  border-radius:12px;
+  background:#11152b;
+  color:#fff;
+  outline:none;
+}
+
+textarea{
+  resize:none;
+  height:110px;
+}
+
+input::placeholder,
+textarea::placeholder{
+  color:#aaa;
+}
+
+/* ===== IMAGE PREVIEW ===== */
+#preview img{
+  margin-top:12px;
+  border-radius:16px;
+  box-shadow:0 0 20px rgba(255,59,141,.5);
+}
+
+/* ===== BUTTON ===== */
+.btn{
+  width:100%;
+  padding:15px;
+  background:linear-gradient(135deg,#ff3b8d,#ff8ccf);
+  border:none;
+  border-radius:30px;
+  font-size:1rem;
+  font-weight:600;
+  color:#fff;
+  cursor:pointer;
+  box-shadow:0 0 30px rgba(255,59,141,.9);
+  transition:.3s;
+}
+
+.btn:hover{
+  transform:scale(1.07);
+  box-shadow:0 0 45px rgba(255,59,141,1);
+}
+
+/* ===== FOOTER ===== */
+footer{
+  text-align:center;
+  padding:20px;
+  opacity:.7;
+  font-size:.85rem;
+}
+
+/* ===== ANIMATION ===== */
+@keyframes slideUp{
+  from{opacity:0; transform:translateY(50px)}
+  to{opacity:1; transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">EventHub</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="events.html">Events</a>
+    <a href="postevent.html" class="active">Post Event</a>
+    <a href="my-bookings.html">My Bookings</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero-small">
+  <h1>Post Your Event 🎉</h1>
+  <p>Sell tickets, manage attendees and host unforgettable experiences.</p>
+</section>
+
+<!-- FORM -->
+<section class="form-section">
+  <form id="eventForm" class="event-card">
+    <h2>Create Event</h2>
+
+    <label>Event Title</label>
+    <input id="title" placeholder="Enter event title">
+
+    <label>City</label>
+    <input id="city" placeholder="Event city">
+
+    <label>Venue Location</label>
+    <button type="button" onclick="openMapPicker()" style="width:100%;padding:14px;margin:8px 0 16px;border:2px dashed rgba(255,45,85,0.5);border-radius:12px;background:rgba(255,45,85,0.1);color:#ff2d55;font-weight:600;cursor:pointer;transition:0.3s;">
+      🗺️ Click to Select Location on Map
+    </button>
+    
+    <label>Full Address</label>
+    <textarea id="address" placeholder="Address will be filled after selecting location" style="height:80px;" readonly></textarea>
+
+    <input id="mapLink" type="hidden">
+    <input id="latitude" type="hidden">
+    <input id="longitude" type="hidden">
+
+    <label>Event Type</label>
+    <select id="type">
+      <option value="">Select type</option>
+      <option>Concert</option>
+      <option>Conference</option>
+      <option>Workshop</option>
+      <option>Party</option>
+    </select>
+
+    <label>Description</label>
+    <textarea id="description" placeholder="Describe your event..."></textarea>
+
+    <label>Date & Time</label>
+    <input type="datetime-local" id="datetime" required>
+
+    <label>Ticket Price (₹)</label>
+    <input type="number" id="price" min="0">
+
+    <label>Number of Tickets</label>
+    <input type="number" id="tickets" min="1">
+
+    <label>Event Image</label>
+    <input type="file" id="image" accept="image/*">
+
+    <div id="preview"></div>
+
+    <button class="btn" type="submit">Post Event 🚀</button>
+  </form>
+</section>
+
+<footer>
+  © 2026 EventHub. All rights reserved.
+</footer>
+
+<script src="app.js"></script>
+
+<script>
+// Simple Map Location Picker
+function openMapPicker() {
+  Swal.fire({
+    title: '🗺️ Select Event Location',
+    html: `
+      <div style="text-align:left;">
+        <p style="margin-bottom:15px;color:#a8b2d1;">Enter the venue address or search for a location:</p>
+        <input type="text" id="manualAddress" placeholder="Enter venue address" style="width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:#0c1224;color:#fff;margin-bottom:15px;">
+        <p style="margin:15px 0 10px 0;color:#a8b2d1;font-size:14px;">Or open Google Maps to get exact location:</p>
+        <button onclick="window.open('https://www.google.com/maps', '_blank')" style="width:100%;padding:12px;background:#4285f4;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-bottom:10px;">
+          🌍 Open Google Maps
+        </button>
+        <p style="margin:10px 0;color:#666;font-size:12px;">Tip: Search location in Google Maps, right-click on the pin, copy coordinates or share link</p>
+        <input type="text" id="mapsLink" placeholder="Paste Google Maps link or coordinates" style="width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:#0c1224;color:#fff;">
+      </div>
+    `,
+    width: '500px',
+    showCancelButton: true,
+    confirmButtonText: 'Set Location',
+    confirmButtonColor: '#ff2d55',
+    background: '#0f1528',
+    color: '#fff',
+    preConfirm: () => {
+      const address = document.getElementById('manualAddress').value;
+      const mapsLink = document.getElementById('mapsLink').value;
+      
+      if (!address && !mapsLink) {
+        Swal.showValidationMessage('Please enter an address or paste a Google Maps link');
+        return false;
+      }
+      
+      return { address, mapsLink };
+    }
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const { address, mapsLink } = result.value;
+      
+      // Set address
+      document.getElementById('address').value = address || 'Location from Google Maps';
+      
+      // Set map link
+      if (mapsLink) {
+        document.getElementById('mapLink').value = mapsLink;
+      } else {
+        // Generate a search link if only address provided
+        const searchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+        document.getElementById('mapLink').value = searchUrl;
+      }
+      
+      Swal.fire({
+        icon: 'success',
+        title: 'Location Set!',
+        text: 'Venue location has been added',
+        timer: 1500,
+        showConfirmButton: false,
+        background: '#0f1528',
+        color: '#fff'
+      });
+    }
+  });
+}
+
+// Set minimum date to today
+window.addEventListener('DOMContentLoaded', () => {
+  const datetimeInput = document.getElementById('datetime');
+  if (datetimeInput) {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    datetimeInput.min = now.toISOString().slice(0, 16);
+  }
+});
+</script>
+
+</body>
+</html>

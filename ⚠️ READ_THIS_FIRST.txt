@@ -1,0 +1,82 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║     ⚠️  YOU MUST START THE SERVER FIRST! ⚠️                 ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+"Failed to fetch" means the PHP server is NOT running!
+
+┌──────────────────────────────────────────────────────────────┐
+│  🚀 HOW TO FIX (DO THIS NOW):                               │
+└──────────────────────────────────────────────────────────────┘
+
+Step 1: Find this file in your project folder:
+        📁 OPEN_EVENTHUB.bat
+
+Step 2: DOUBLE-CLICK it
+
+Step 3: A black window will open (DON'T CLOSE IT!)
+
+Step 4: Browser will open automatically
+
+Step 5: Now try signup/login again
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  ❌ WHAT YOU'RE DOING WRONG:                                │
+└──────────────────────────────────────────────────────────────┘
+
+You're opening signup.html directly by double-clicking it.
+This opens it as: file:///C:/Users/.../signup.html
+❌ This WILL NOT work with PHP!
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  ✅ WHAT YOU SHOULD DO:                                     │
+└──────────────────────────────────────────────────────────────┘
+
+1. Double-click: OPEN_EVENTHUB.bat
+2. Wait for browser to open
+3. Go to: http://localhost:8000/signup.html
+4. Now register - it will work! ✅
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  📋 CHECKLIST:                                              │
+└──────────────────────────────────────────────────────────────┘
+
+Before trying to register:
+□ Server is running (black window is open)
+□ Using http://localhost:8000 (NOT file:///)
+□ URL bar shows: http://localhost:8000/signup.html
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  🔍 HOW TO CHECK IF SERVER IS RUNNING:                     │
+└──────────────────────────────────────────────────────────────┘
+
+Look for a black command window that says:
+"PHP Development Server (http://localhost:8000) started"
+
+If you don't see this window = Server is NOT running!
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  💡 REMEMBER:                                               │
+└──────────────────────────────────────────────────────────────┘
+
+EVERY TIME you want to use the website:
+1. Start server first (OPEN_EVENTHUB.bat)
+2. Then use the website
+3. Keep the black window open!
+
+
+═══════════════════════════════════════════════════════════════
+
+DO THIS RIGHT NOW:
+1. Close all browser windows
+2. Double-click: OPEN_EVENTHUB.bat
+3. Wait for browser to open
+4. Try signup again
+
+═══════════════════════════════════════════════════════════════

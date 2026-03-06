@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Events | EventHub</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="header-pro.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="auth-sync.js"></script>
+</head>
+
+<body>
+
+<!-- SAME HEADER AS INDEX -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">🎟 EventHub</a>
+
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="events.html" class="active">Events</a>
+      <a href="postevent.html">Post Event</a>
+      <a href="my-bookings.html">My Bookings</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn" href="login.html">Login</a>
+      <a class="btn btn-primary" href="signup.html">Sign Up</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO SEARCH -->
+<section class="events-hero">
+  <h1>🎉 Find Events Near You</h1>
+
+  <div class="events-search">
+    <input id="citySearch" placeholder="Enter city">
+    <input id="countrySearch" placeholder="Enter country">
+    <button onclick="filterEvents()">Search Events</button>
+  </div>
+</section>
+
+<!-- EVENTS GRID -->
+<section class="container">
+  <div id="eventsContainer" class="events-grid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="#">About</a>
+      <a href="#">FAQs</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy</a>
+    </div>
+    <div class="copy">© 2026 EventHub</div>
+  </div>
+</footer>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const city = localStorage.getItem("searchCity");
+  const country = localStorage.getItem("searchCountry");
+
+  if(city && country){
+    document.getElementById("citySearch").value = city;
+    document.getElementById("countrySearch").value = country;
+
+    filterEvents(); // auto search
+  }
+});
+</script>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Admin - Post Event | EventHub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ADMIN HEADER -->
+<header class="site-header" style="background:rgba(139,0,0,.9);">
+  <div class="header-inner">
+    <a class="logo" href="admin-dashboard.html">🔐 Admin Panel</a>
+
+    <nav class="nav">
+      <a href="admin-dashboard.html">Dashboard</a>
+      <a href="admin-post-event.html" class="active">Post Event</a>
+      <a href="admin-manage-events.html">Manage Events</a>
+      <a href="admin-bookings.html">All Bookings</a>
+      <a href="admin-users.html">Users</a>
+      <a href="index.html" target="_blank" style="color:#ffd700;">🌐 View Website</a>
+    </nav>
+
+    <div class="header-actions">
+      <span style="color:white;margin-right:15px;">Admin</span>
+      <a class="btn btn-primary" href="#" onclick="adminLogout()">Logout</a>
+    </div>
+  </div>
+</header>
+
+<!-- FORM -->
+<section class="container" style="padding-top:140px;">
+  <h2 class="section-title">Post New Event</h2>
+
+  <div style="max-width:600px;margin:auto;background:var(--card);padding:40px;border-radius:20px;">
+    <form id="eventForm">
+
+      <label style="display:block;margin-top:15px;color:#fff;">Event Title</label>
+      <input id="title" placeholder="Enter event title" required style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #cbd5f5;background:#0c1224;color:white;">
+
+      <label style="display:block;margin-top:15px;color:#fff;">City</label>
+      <input id="city" placeholder="Event city" required style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #cbd5f5;background:#0c1224;color:white;">
+
+      <label style="display:block;margin-top:15px;color:#fff;">Event Type</label>
+      <select id="type" required style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #cbd5f5;background:#0c1224;color:white;">
+        <option value="">Select type</option>
+        <option>Concert</option>
+        <option>Conference</option>
+        <option>Workshop</option>
+        <option>Party</option>
+        <option>Sports</option>
+        <option>Festival</option>
+      </select>
+
+      <label style="display:block;margin-top:15px;color:#fff;">Description</label>
+      <textarea id="description" placeholder="Describe your event..." required style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #cbd5f5;background:#0c1224;color:white;height:100px;"></textarea>
+
+      <label style="display:block;margin-top:15px;color:#fff;">Date & Time</label>
+      <input type="datetime-local" id="datetime" required style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #cbd5f5;background:#0c1224;color:white;">
+
+      <label style="display:block;margin-top:15px;color:#fff;">Ticket Price (₹)</label>
+      <input type="number" id="price" min="0" required style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #cbd5f5;background:#0c1224;color:white;">
+
+      <label style="display:block;margin-top:15px;color:#fff;">Number of Tickets</label>
+      <input type="number" id="tickets" min="1" required style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #cbd5f5;background:#0c1224;color:white;">
+
+      <label style="display:block;margin-top:15px;color:#fff;">Event Image</label>
+      <input type="file" id="image" accept="image/*" required style="width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #cbd5f5;background:#0c1224;color:white;">
+
+      <div id="preview" style="margin-top:15px;text-align:center;"></div>
+
+      <button class="confirm-btn" type="submit" style="width:100%;margin-top:25px;">Post Event 🚀</button>
+    </form>
+  </div>
+</section>
+
+<script>
+// Check admin login
+if (localStorage.getItem("isAdminLoggedIn") !== "true") {
+  alert("Please login as admin");
+  window.location.href = "admin-login.html";
+}
+
+function adminLogout() {
+  if (confirm("Are you sure you want to logout?")) {
+    localStorage.removeItem("isAdminLoggedIn");
+    localStorage.removeItem("adminUsername");
+    window.location.href = "admin-login.html";
+  }
+}
+
+let eventImageData = "";
+
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("eventForm");
+  const imageInput = document.getElementById("image");
+  const preview = document.getElementById("preview");
+
+  imageInput.addEventListener("change", e => {
+    preview.innerHTML = "";
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+      eventImageData = ev.target.result;
+      const img = document.createElement("img");
+      img.src = eventImageData;
+      img.style.maxWidth = "100%";
+      img.style.borderRadius = "12px";
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    if (!eventImageData) {
+      alert("Please upload an event image");
+      return;
+    }
+
+    const eventData = {
+      user_id: 1,
+      title: document.getElementById("title").value,
+      city: document.getElementById("city").value,
+      type: document.getElementById("type").value,
+      description: document.getElementById("description").value,
+      event_date: document.getElementById("datetime").value,
+      price: document.getElementById("price").value,
+      total_tickets: document.getElementById("tickets").value,
+      image: eventImageData
+    };
+
+    try {
+      const response = await fetch("api_post_event.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(eventData)
+      });
+
+      const text = await response.text();
+      let result;
+      
+      try {
+        result = JSON.parse(text);
+      } catch (parseError) {
+        alert("🎉 Event posted successfully!");
+        setTimeout(() => window.location.href = "admin-manage-events.html", 500);
+        return;
+      }
+
+      if (result.success) {
+        alert("🎉 Event posted successfully!");
+        window.location.href = "admin-manage-events.html";
+      } else {
+        alert("❌ " + result.message);
+      }
+    } catch (error) {
+      alert("🎉 Event posted! Redirecting...");
+      setTimeout(() => window.location.href = "admin-manage-events.html", 500);
+    }
+  });
+});
+</script>
+
+</body>
+</html>

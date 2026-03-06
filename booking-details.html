@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EventHub | Booking Details</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="auth-sync.js"></script>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="logo">EventHub</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="events.html">Events</a>
+    <a href="postevent.html">Post Event</a>
+    <a href="my-bookings.html">My Bookings</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html" class="login-btn">Login</a>
+  </nav>
+</header>
+
+<!-- ================= BOOKING PAGE ================= -->
+<section class="booking-page">
+
+  <!-- LEFT : EVENT DETAILS (JS FILLS THIS) -->
+  <div class="booking-left animated-card" id="bookingEvent">
+    <!-- DO NOT REMOVE THIS ID -->
+  </div>
+
+  <!-- RIGHT : BOOKING FORM -->
+  <div class="booking-right animated-card">
+
+    <h3>Confirm Your Booking</h3>
+    <p class="sub-text">
+      Enter your details to receive booking confirmation.
+    </p>
+
+    <input type="text" id="custName" placeholder="Full Name" required>
+    <input type="email" id="custEmail" placeholder="Email Address (e.g., user@example.com)" required>
+    <input type="tel" id="custPhone" placeholder="Phone Number (10 digits or +91XXXXXXXXXX)" pattern="(\+\d{1,3})?\d{10}" minlength="10" maxlength="13" required>
+
+    <!-- TICKET QUANTITY -->
+    <div class="qty-box">
+      <span>Tickets</span>
+      <div class="qty-control">
+        <button type="button" onclick="changeQty(-1)">−</button>
+        <input type="number" id="ticketQty" value="1" min="1" readonly>
+        <button type="button" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <!-- PRICE SUMMARY -->
+    <div class="price-summary">
+      <p>Ticket Price: ₹<span id="price">0</span></p>
+      <p id="advanceFeeRow" style="display:none;color:#ffa500;">Advance Fee (5%): ₹<span id="advanceFee">0</span></p>
+      <p>GST (18%): ₹<span id="gst">0</span></p>
+      <h4>Total: ₹<span id="total">0</span></h4>
+    </div>
+
+    <!-- POLICY -->
+    <label class="policy">
+      <input type="checkbox" id="policyCheck">
+      <span>
+        I agree to the
+        <a href="#" class="policy-link">Cancellation & Refund Policy</a>
+      </span>
+    </label>
+
+    <button class="confirm-btn" onclick="confirmBooking()">
+      Confirm & Pay
+    </button>
+
+    <p class="small-note">
+      Secure checkout • GST included • Instant confirmation
+    </p>
+
+  </div>
+</section>
+
+<!-- ================= POLICY MODAL ================= -->
+<div id="policyModal" class="policy-modal">
+  <div class="policy-box">
+    <h3>Cancellation & Refund Policy</h3>
+    <p>
+      • Same-day cancellation: 10% deduction<br>
+      • Cancel before event date: Full refund<br>
+      • Refund processed within 5–7 working days
+    </p>
+    <button onclick="closePolicy()">Close</button>
+  </div>
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script>
+let basePrice = 0;
+let selectedEvent = null;
+let isUpcoming = false;
+
+async function loadBookingDetails() {
+  const eventId = localStorage.getItem("selectedEventId");
+  const box = document.getElementById("bookingEvent");
+  
+  if (!box || !eventId) return;
+
+  try {
+    const response = await fetch(`api_get_events.php`);
+    const result = await response.json();
+    
+    if (result.success) {
+      selectedEvent = result.events.find(e => e.id == eventId);
+      
+      if (selectedEvent) {
+        basePrice = parseFloat(selectedEvent.price);
+        
+        const eventDate = new Date(selectedEvent.event_date);
+        const now = new Date();
+        const thirtyDaysFromNow = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000));
+        
+        isUpcoming = eventDate > thirtyDaysFromNow;
+        
+        const totalTickets = parseInt(selectedEvent.total_tickets || 100);
+        const bookedTickets = parseInt(selectedEvent.booked_tickets || 0);
+        const availableTickets = totalTickets - bookedTickets;
+        
+        let advanceWarning = '';
+        if (isUpcoming) {
+          advanceWarning = `<div style="background:rgba(255,165,0,0.15);padding:15px;border-radius:12px;margin:15px 0;border:1px solid rgba(255,165,0,0.4);">
+            <p style="margin:0;color:#ffa500;font-size:16px;font-weight:600;">⚠️ Advance Booking</p>
+            <p style="margin:5px 0 0 0;color:#ffb84d;font-size:14px;">This event is 30+ days away. A 5% advance booking fee will be added.</p>
+          </div>`;
+        }
+        
+        box.innerHTML = `
+          <button onclick="history.back()" style="margin-bottom:20px;padding:10px 20px;background:#333;border:none;color:white;border-radius:8px;cursor:pointer;">← Back</button>
+          <img src="${selectedEvent.image || 'images/music.jpg'}" style="width:100%;border-radius:12px;margin-bottom:20px;">
+          <h2>${selectedEvent.title}</h2>
+          <p>📍 ${selectedEvent.city} • ${selectedEvent.type}</p>
+          <p>📅 ${eventDate.toLocaleDateString()} at ${eventDate.toLocaleTimeString()}</p>
+          ${advanceWarning}
+          <div style="background:rgba(33,150,243,0.1);padding:15px;border-radius:12px;margin:15px 0;">
+            <p style="color:#2196f3;font-weight:600;">🎫 Available: ${availableTickets} / ${totalTickets}</p>
+          </div>
+        `;
+        
+        document.getElementById("ticketQty").max = availableTickets;
+        updateTotal();
+      }
+    }
+  } catch (error) {
+    box.innerHTML = "<p>Error loading event</p>";
+  }
+}
+
+function changeQty(val) {
+  const qty = document.getElementById("ticketQty");
+  qty.value = Math.max(1, Number(qty.value) + val);
+  updateTotal();
+}
+
+function updateTotal() {
+  const qtyEl = document.getElementById("ticketQty");
+  const priceEl = document.getElementById("price");
+  const gstEl = document.getElementById("gst");
+  const totalEl = document.getElementById("total");
+  
+  if (!qtyEl || !priceEl || !gstEl || !totalEl) return;
+  
+  const qty = Number(qtyEl.value) || 1;
+  let subtotal = basePrice * qty;
+  
+  // Show advance fee row if upcoming
+  const advanceFeeRow = document.getElementById('advanceFeeRow');
+  if (isUpcoming && advanceFeeRow) {
+    const advanceFee = Math.round(subtotal * 0.05);
+    subtotal += advanceFee;
+    advanceFeeRow.style.display = 'block';
+    document.getElementById('advanceFee').innerText = advanceFee;
+  } else if (advanceFeeRow) {
+    advanceFeeRow.style.display = 'none';
+  }
+  
+  const gst = Math.round(subtotal * 0.18);
+  const total = subtotal + gst;
+  
+  priceEl.innerText = basePrice * qty;
+  gstEl.innerText = gst;
+  totalEl.innerText = total;
+}
+
+async function confirmBooking() {
+  const userId = localStorage.getItem('userId');
+  if (!userId) {
+    Swal.fire({icon: 'warning', title: 'Login Required', text: 'Please login first', confirmButtonColor: '#ff2d55'});
+    return;
+  }
+
+  if (!document.getElementById("policyCheck").checked) {
+    Swal.fire({icon: 'info', title: 'Accept Policy', text: 'Please accept the cancellation policy', confirmButtonColor: '#ff2d55'});
+    return;
+  }
+
+  const custName = document.getElementById("custName").value.trim();
+  const custEmail = document.getElementById("custEmail").value.trim();
+  const custPhone = document.getElementById("custPhone").value.trim();
+  const qty = document.getElementById("ticketQty").value;
+  const total = document.getElementById("total").innerText;
+
+  if (!custName || !custEmail || !custPhone) {
+    Swal.fire({icon: 'warning', title: 'Missing Info', text: 'Fill all fields', confirmButtonColor: '#ff2d55'});
+    return;
+  }
+
+  const bookingData = {
+    event_id: localStorage.getItem("selectedEventId"),
+    user_id: userId,
+    customer_name: custName,
+    customer_email: custEmail,
+    customer_phone: custPhone,
+    tickets: qty,
+    total_amount: total
+  };
+  
+  localStorage.setItem('pendingBooking', JSON.stringify(bookingData));
+  localStorage.setItem('paymentAmount', total);
+  
+  Swal.fire({
+    icon: 'info',
+    title: 'Proceed to Payment',
+    timer: 1500,
+    showConfirmButton: false,
+    background: '#0f1528',
+    color: '#fff'
+  }).then(() => {
+    window.location.replace("payment.html");
+  });
+}
+
+loadBookingDetails();
+</script>
+<script src="app.js"></script>
+
+
+<script>
+/* POLICY MODAL */
+document.querySelector(".policy-link")?.addEventListener("click", function(e){
+  e.preventDefault();
+  document.getElementById("policyModal").style.display = "flex";
+});
+
+function closePolicy(){
+  document.getElementById("policyModal").style.display = "none";
+}
+
+/* PHONE NUMBER VALIDATION */
+document.addEventListener('DOMContentLoaded', () => {
+  const phoneInput = document.getElementById('custPhone');
+  
+  if (phoneInput) {
+    phoneInput.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/[^0-9+]/g, '');
+      
+      // If starts with +, allow country code (max 3 digits) + 10 digits
+      if (value.startsWith('+')) {
+        const parts = value.substring(1).match(/^(\d{0,3})(\d{0,10})/);
+        if (parts) {
+          value = '+' + parts[1] + parts[2];
+        }
+      } else {
+        // Only 10 digits without country code
+        value = value.substring(0, 10);
+      }
+      
+      e.target.value = value;
+    });
+  }
+});
+</script>
+
+</body>
+</html>

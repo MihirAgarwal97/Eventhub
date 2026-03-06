@@ -1,0 +1,95 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║     ✅ XAMPP IS RUNNING! NOW DO THESE 3 STEPS:             ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  STEP 1: COPY YOUR PROJECT TO XAMPP                         │
+└──────────────────────────────────────────────────────────────┘
+
+1. Open File Explorer
+2. Go to: C:\xampp\htdocs\
+3. Create new folder named: eventhub
+4. Copy ALL files from your current project folder to:
+   C:\xampp\htdocs\eventhub\
+
+   Copy these files:
+   - index.html
+   - login.html
+   - signup.html
+   - events.html
+   - style.css
+   - config.php
+   - api_login.php
+   - api_signup.php
+   - All other files
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  STEP 2: CREATE DATABASE                                    │
+└──────────────────────────────────────────────────────────────┘
+
+1. Open browser
+2. Go to: http://localhost/phpmyadmin
+3. Click "New" on left side
+4. Database name: eventhub
+5. Click "Create"
+6. Done! ✅
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  STEP 3: OPEN YOUR WEBSITE                                  │
+└──────────────────────────────────────────────────────────────┘
+
+Open browser and go to:
+
+   http://localhost/eventhub
+
+✅ YOUR WEBSITE WILL NOW WORK!
+
+
+╔══════════════════════════════════════════════════════════════╗
+║                    🌐 YOUR WEBSITE URL                       ║
+╚══════════════════════════════════════════════════════════════╝
+
+   http://localhost/eventhub
+
+   Use this URL for everything:
+   - Home: http://localhost/eventhub
+   - Signup: http://localhost/eventhub/signup.html
+   - Login: http://localhost/eventhub/login.html
+   - Events: http://localhost/eventhub/events.html
+
+
+╔══════════════════════════════════════════════════════════════╗
+║                    ✅ WHAT WILL WORK                         ║
+╚══════════════════════════════════════════════════════════════╝
+
+   After completing these 3 steps:
+   ✅ Registration
+   ✅ Login
+   ✅ Profile
+   ✅ Events
+   ✅ Booking
+   ✅ Everything!
+
+
+╔══════════════════════════════════════════════════════════════╗
+║                    📋 QUICK CHECKLIST                        ║
+╚══════════════════════════════════════════════════════════════╝
+
+   □ Apache is running (green in XAMPP)
+   □ MySQL is running (green in XAMPP)
+   □ Copied project to C:\xampp\htdocs\eventhub\
+   □ Created database 'eventhub' in phpMyAdmin
+   □ Opened http://localhost/eventhub
+   □ Website works! ✅
+
+
+═══════════════════════════════════════════════════════════════
+
+DO THESE 3 STEPS NOW AND YOUR WEBSITE WILL WORK!
+
+═══════════════════════════════════════════════════════════════

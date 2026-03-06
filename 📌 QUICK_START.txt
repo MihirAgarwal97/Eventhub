@@ -1,0 +1,133 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║          🎟️  HOW TO RUN YOUR WEBSITE PROPERLY              ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  🚀 STEP 1: START THE WEBSITE                               │
+└──────────────────────────────────────────────────────────────┘
+
+   Find this file in your project folder:
+   
+   📁 🚀 START_WEBSITE.bat
+   
+   Double-click it!
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  ⏳ STEP 2: WAIT (2-3 seconds)                              │
+└──────────────────────────────────────────────────────────────┘
+
+   A black window will open showing:
+   
+   ✅ PHP is installed
+   🚀 Starting PHP Server...
+   ✅ Server started successfully!
+   🌐 Your website is now running at:
+      👉 http://localhost:8000
+   
+   Browser will open automatically!
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  🎉 STEP 3: USE YOUR WEBSITE                                │
+└──────────────────────────────────────────────────────────────┘
+
+   Now you can:
+   
+   ✅ Register new account
+   ✅ Login
+   ✅ Browse events
+   ✅ Book tickets
+   ✅ View bookings
+   ✅ Everything works!
+
+
+┌──────────────────────────────────────────────────────────────┐
+│  🛑 STEP 4: WHEN DONE                                       │
+└──────────────────────────────────────────────────────────────┘
+
+   Close the black command window
+   
+   Server will stop automatically
+
+
+╔══════════════════════════════════════════════════════════════╗
+║                    📋 IMPORTANT URLS                         ║
+╚══════════════════════════════════════════════════════════════╝
+
+   Home:        http://localhost:8000
+   Signup:      http://localhost:8000/signup.html
+   Login:       http://localhost:8000/login.html
+   Events:      http://localhost:8000/events.html
+   Bookings:    http://localhost:8000/my-bookings.html
+
+
+╔══════════════════════════════════════════════════════════════╗
+║                    ✅ WHAT WORKS                             ║
+╚══════════════════════════════════════════════════════════════╝
+
+   After starting the server, ALL features work:
+   
+   ✅ User Registration
+   ✅ User Login
+   ✅ Profile Dropdown
+   ✅ Event Listing
+   ✅ Event Search
+   ✅ Event Booking
+   ✅ View Bookings
+   ✅ Cancel Bookings
+   ✅ Contact Form
+
+
+╔══════════════════════════════════════════════════════════════╗
+║                    💡 REMEMBER                               ║
+╚══════════════════════════════════════════════════════════════╝
+
+   ✅ Always start with: 🚀 START_WEBSITE.bat
+   ✅ Keep black window open while using
+   ✅ Use http://localhost:8000 URLs
+   
+   ❌ Don't open HTML files directly
+   ❌ Don't close the black window
+   ❌ Don't use file:/// URLs
+
+
+╔══════════════════════════════════════════════════════════════╗
+║                    🔧 IF SOMETHING WRONG                     ║
+╚══════════════════════════════════════════════════════════════╝
+
+   Problem: "PHP is not installed"
+   Solution: Install PHP or XAMPP
+   
+   Problem: "Failed to fetch"
+   Solution: Make sure server is running
+   
+   Problem: "Database connection failed"
+   Solution: Start MySQL in XAMPP
+
+
+╔══════════════════════════════════════════════════════════════╗
+║                    🎯 DO THIS NOW                            ║
+╚══════════════════════════════════════════════════════════════╝
+
+   1. Double-click: 🚀 START_WEBSITE.bat
+   
+   2. Wait for browser to open
+   
+   3. Go to: http://localhost:8000/signup.html
+   
+   4. Register and login
+   
+   5. Enjoy your website! 🎉
+
+
+═══════════════════════════════════════════════════════════════
+
+     Your website will work properly on localhost!
+     
+     Just use: 🚀 START_WEBSITE.bat
+     
+═══════════════════════════════════════════════════════════════

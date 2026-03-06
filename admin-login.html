@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login | EventHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="auth-body">
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <h2>🔐 Admin Login</h2>
+    <p style="text-align:center;color:#aaa;margin-bottom:20px;">EventHub Admin Panel</p>
+
+    <input type="text" id="username" placeholder="Username" required>
+    
+    <div style="position:relative;">
+      <input type="password" id="password" placeholder="Password" required style="padding-right:45px;">
+      <span onclick="togglePassword()" style="position:absolute;right:15px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:20px;user-select:none;">👁️</span>
+    </div>
+
+    <button onclick="adminLogin()">Login as Admin</button>
+
+    <p style="margin-top:20px;"><a href="login.html">← Back to User Login</a></p>
+
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const passField = document.getElementById('password');
+  passField.type = passField.type === 'password' ? 'text' : 'password';
+}
+
+function adminLogin() {
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  if (!username || !password) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  // Hardcoded admin credentials
+  if (username === "admin" && password === "admin123") {
+    localStorage.setItem("isAdminLoggedIn", "true");
+    localStorage.setItem("adminUsername", username);
+    alert("✅ Admin login successful!");
+    window.location.href = "admin-dashboard.html";
+  } else {
+    alert("❌ Invalid admin credentials!");
+  }
+}
+</script>
+
+</body>
+</html>

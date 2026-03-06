@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EventHub - My Events</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="header-pro.css">
+  <link rel="stylesheet" href="header-layout.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="auth-sync.js"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">
+      <span class="logo-icon">🎟</span>
+      <span class="logo-text">EventHub</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="events.html">Events</a>
+      <a href="postevent.html">Post Event</a>
+      <a href="my-bookings.html">My Bookings</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="login.html">Login</a>
+    </div>
+  </div>
+</header>
+
+<!-- MY EVENTS SECTION -->
+<section class="bookings-section">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;">
+    <h2 class="section-title" style="margin:0;">My Posted Events</h2>
+    <a href="postevent.html" class="btn btn-primary">+ Post New Event</a>
+  </div>
+  <div id="myEventsContainer" class="booking-grid">
+    <p style="text-align:center;color:#aaa;">Loading your events...</p>
+  </div>
+</section>
+
+<script src="app.js"></script>
+
+<script>
+async function loadMyEvents() {
+  const container = document.getElementById('myEventsContainer');
+  if (!container) return;
+
+  const userId = localStorage.getItem('userId');
+  if (!userId) {
+    container.innerHTML = '<p style="text-align:center;color:#aaa;">Please login to view your events</p>';
+    return;
+  }
+
+  try {
+    const response = await fetch(`api_get_events.php?user_id=${userId}`);
+    const result = await response.json();
+
+    if (result.success && result.events.length > 0) {
+      container.innerHTML = result.events.map(event => {
+        const totalTickets = parseInt(event.total_tickets || 100);
+        const soldTickets = parseInt(event.booked_tickets || 0);
+        const availableTickets = totalTickets - soldTickets;
+        const soldPercentage = ((soldTickets / totalTickets) * 100).toFixed(1);
+        const views = parseInt(event.views || 0);
+        
+        return `
+        <div class="event-analytics-card" style="background:#0f1528;border-radius:16px;overflow:hidden;border:1px solid rgba(255,45,85,0.2);">
+          <img src="${event.image || 'images/music.jpg'}" alt="${event.title}" style="width:100%;height:200px;object-fit:cover;">
+          <div style="padding:20px;">
+            <h3 style="margin-bottom:10px;color:#fff;">${event.title}</h3>
+            <p style="margin:5px 0;color:#a8b2d1;">📍 ${event.city} • ${event.type}</p>
+            <p style="margin:5px 0;color:#a8b2d1;">📅 ${new Date(event.event_date || event.date).toLocaleDateString()}</p>
+            <p style="margin:5px 0;color:#a8b2d1;">💰 ₹${event.price}</p>
+            
+            <!-- Analytics Section -->
+            <div style="background:rgba(33,150,243,0.1);padding:15px;border-radius:12px;margin:15px 0;border:1px solid rgba(33,150,243,0.3);">
+              <h4 style="color:#2196f3;margin-bottom:12px;font-size:16px;">📊 Event Analytics</h4>
+              
+              <!-- Tickets Sold -->
+              <div style="margin-bottom:15px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#fff;font-weight:600;">🎟 Tickets Sold</span>
+                  <span style="color:#4ade80;font-weight:700;">${soldTickets} / ${totalTickets}</span>
+                </div>
+                <div style="background:#0c1224;height:10px;border-radius:5px;overflow:hidden;">
+                  <div style="background:linear-gradient(90deg,#4ade80,#2196f3);height:100%;width:${soldPercentage}%;transition:width 0.3s;"></div>
+                </div>
+                <p style="margin-top:5px;color:#a8b2d1;font-size:13px;">${soldPercentage}% sold • ${availableTickets} available</p>
+              </div>
+              
+              <!-- Views -->
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(255,255,255,0.05);border-radius:8px;">
+                <span style="color:#fff;font-weight:600;">👁 Total Views</span>
+                <span style="color:#ff7b9a;font-weight:700;font-size:20px;">${views}</span>
+              </div>
+              
+              <!-- Revenue -->
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(255,255,255,0.05);border-radius:8px;margin-top:10px;">
+                <span style="color:#fff;font-weight:600;">💵 Revenue</span>
+                <span style="color:#ffa500;font-weight:700;font-size:20px;">₹${(soldTickets * parseFloat(event.price)).toFixed(2)}</span>
+              </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div style="display:flex;gap:8px;margin-top:15px;">
+              <button onclick="viewEventDetails(${event.id})" style="flex:1;padding:10px;background:#2196f3;border:none;color:white;border-radius:8px;cursor:pointer;font-weight:600;">
+                📈 View Details
+              </button>
+              <button onclick="editEvent(${event.id})" style="flex:1;padding:10px;background:#4caf50;border:none;color:white;border-radius:8px;cursor:pointer;font-weight:600;">
+                ✏️ Edit
+              </button>
+              <button onclick="deleteEvent(${event.id})" style="flex:1;padding:10px;background:#ef4444;border:none;color:white;border-radius:8px;cursor:pointer;font-weight:600;">
+                🗑️ Delete
+              </button>
+            </div>
+          </div>
+        </div>
+        `;
+      }).join('');
+    } else {
+      container.innerHTML = `
+        <div style="text-align:center;padding:60px 20px;">
+          <h3 style="color:#fff;margin-bottom:15px;">No Events Posted Yet</h3>
+          <p style="color:#a8b2d1;margin-bottom:25px;">Start by posting your first event!</p>
+          <a href="postevent.html" class="btn btn-primary">Post Your First Event</a>
+        </div>
+      `;
+    }
+  } catch (error) {
+    console.error('Error loading events:', error);
+    container.innerHTML = '<p style="text-align:center;color:red;">Error loading events</p>';
+  }
+}
+
+function viewEventDetails(eventId) {
+  Swal.fire({
+    title: '📊 Detailed Analytics',
+    html: `
+      <div style="text-align:left;padding:20px;background:#0f1528;border-radius:12px;">
+        <p style="color:#a8b2d1;margin-bottom:15px;">Full analytics dashboard coming soon!</p>
+        <p style="color:#fff;"><strong>Event ID:</strong> #${eventId}</p>
+        <p style="color:#fff;margin-top:10px;">Track detailed metrics including:</p>
+        <ul style="color:#a8b2d1;margin-top:10px;padding-left:20px;">
+          <li>Daily ticket sales</li>
+          <li>View sources</li>
+          <li>User demographics</li>
+          <li>Revenue breakdown</li>
+        </ul>
+      </div>
+    `,
+    confirmButtonColor: '#ff2d55',
+    background: '#0b1024',
+    color: '#fff'
+  });
+}
+
+function editEvent(eventId) {
+  Swal.fire({
+    title: 'Edit Event',
+    text: 'Redirect to edit page?',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#ff2d55',
+    background: '#0f1528',
+    color: '#fff'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = `postevent.html?edit=${eventId}`;
+    }
+  });
+}
+
+function deleteEvent(eventId) {
+  Swal.fire({
+    title: 'Delete Event?',
+    text: 'This action cannot be undone!',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#ef4444',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Yes, delete it',
+    background: '#0f1528',
+    color: '#fff'
+  }).then(async (result) => {
+    if (result.isConfirmed) {
+      try {
+        const response = await fetch('api_delete_event.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event_id: eventId })
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          Swal.fire({
+            title: 'Deleted!',
+            text: 'Event has been deleted.',
+            icon: 'success',
+            confirmButtonColor: '#ff2d55',
+            background: '#0f1528',
+            color: '#fff',
+            timer: 2000
+          }).then(() => loadMyEvents());
+        } else {
+          Swal.fire({
+            title: 'Error',
+            text: data.message || 'Failed to delete event',
+            icon: 'error',
+            confirmButtonColor: '#ff2d55',
+            background: '#0f1528',
+            color: '#fff'
+          });
+        }
+      } catch (error) {
+        Swal.fire({
+          title: 'Error',
+          text: 'Failed to delete event',
+          icon: 'error',
+          confirmButtonColor: '#ff2d55',
+          background: '#0f1528',
+          color: '#fff'
+        });
+      }
+    }
+  });
+}
+
+loadMyEvents();
+</script>
+
+</body>
+</html>

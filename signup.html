@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up | EventHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth-premium.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="auth-body">
+
+<div class="auth-wrapper">
+  <form class="auth-card" id="registerForm">
+
+    <h2>Create Account ✨</h2>
+
+    <input name="name" placeholder="Full Name" required>
+    <input name="email" type="email" placeholder="Email Address" required>
+    <input name="phone" type="tel" placeholder="Phone Number" required>
+
+    <input name="country" list="countryList" placeholder="Country" required>
+    <datalist id="countryList">
+      <option value="India">
+      <option value="USA">
+      <option value="UK">
+    </datalist>
+
+    <input name="city" list="cityList" placeholder="City" required>
+    <datalist id="cityList">
+      <option value="Mumbai">
+      <option value="Delhi">
+      <option value="Bangalore">
+    </datalist>
+
+    <div style="position:relative;margin:12px 0;">
+      <input name="password" type="password" id="password" placeholder="Password" required style="width:100%;padding:14px 45px 14px 16px;margin:0;">
+      <span onclick="togglePassword()" style="position:absolute;right:15px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:20px;user-select:none;">👁️</span>
+    </div>
+    
+    <div style="position:relative;margin:12px 0;">
+      <input name="confirmPassword" type="password" id="confirmPassword" placeholder="Confirm Password" required style="width:100%;padding:14px 45px 14px 16px;margin:0;">
+      <span onclick="toggleConfirmPassword()" style="position:absolute;right:15px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:20px;user-select:none;">👁️</span>
+    </div>
+
+    <button type="submit">Register</button>
+
+    <p>Already have an account? <a href="login.html">Login</a></p>
+
+  </form>
+</div>
+
+<script>
+function togglePassword() {
+  const passField = document.getElementById('password');
+  passField.type = passField.type === 'password' ? 'text' : 'password';
+}
+
+function toggleConfirmPassword() {
+  const passField = document.getElementById('confirmPassword');
+  passField.type = passField.type === 'password' ? 'text' : 'password';
+}
+
+document.getElementById("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const data = Object.fromEntries(new FormData(e.target));
+
+  if (data.password !== data.confirmPassword) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Password Mismatch',
+      text: 'Passwords do not match',
+      confirmButtonColor: '#ff2d55'
+    });
+    return;
+  }
+
+  try {
+    const response = await fetch('api_signup.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      // Save user data after registration
+      localStorage.setItem('user', JSON.stringify({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        image: null
+      }));
+      
+      Swal.fire({
+        icon: 'success',
+        title: 'Registration Successful!',
+        text: 'Welcome to EventHub',
+        timer: 1500,
+        showConfirmButton: false
+      }).then(() => {
+        window.location.replace('index.html');
+      });
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Registration Failed',
+        text: result.message,
+        confirmButtonColor: '#ff2d55'
+      });
+    }
+  } catch (error) {
+    console.error('Fetch error:', error);
+    Swal.fire({
+      icon: 'error',
+      title: 'Connection Error',
+      html: 'Cannot connect to server!<br><br>Please make sure:<br>1. XAMPP is running<br>2. You are using http://localhost/eventhub/<br>3. Apache and MySQL are started',
+      confirmButtonColor: '#ff2d55'
+    });
+  }
+});
+</script>
+
+</body>
+</html>

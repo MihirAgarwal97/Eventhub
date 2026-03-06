@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard | EventHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ADMIN HEADER -->
+<header class="site-header" style="background:rgba(139,0,0,.9);">
+  <div class="header-inner">
+    <a class="logo" href="admin-dashboard.html">🔐 Admin Panel</a>
+
+    <nav class="nav">
+      <a href="admin-dashboard.html" class="active">Dashboard</a>
+      <a href="admin-post-event.html">Post Event</a>
+      <a href="admin-manage-events.html">Manage Events</a>
+      <a href="admin-bookings.html">All Bookings</a>
+      <a href="admin-users.html">Users</a>
+      <a href="index.html" target="_blank" style="color:#ffd700;">🌐 View Website</a>
+    </nav>
+
+    <div class="header-actions">
+      <span style="color:white;margin-right:15px;">Admin</span>
+      <a class="btn btn-primary" href="#" onclick="adminLogout()">Logout</a>
+    </div>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="container" style="padding-top:140px;">
+  <h2 class="section-title">Admin Dashboard</h2>
+
+  <div class="exp-grid" style="margin-top:40px;">
+    
+    <div class="exp-card" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;cursor:pointer;" onclick="location.href='admin-post-event.html'">
+      <h3 style="font-size:48px;margin-bottom:10px;">📝</h3>
+      <h3>Post New Event</h3>
+      <p>Create and publish events</p>
+    </div>
+
+    <div class="exp-card" style="background:linear-gradient(135deg,#f093fb,#f5576c);color:white;cursor:pointer;" onclick="location.href='admin-manage-events.html'">
+      <h3 style="font-size:48px;margin-bottom:10px;">🎪</h3>
+      <h3 id="totalEvents">0</h3>
+      <p>Total Events</p>
+    </div>
+
+    <div class="exp-card" style="background:linear-gradient(135deg,#4facfe,#00f2fe);color:white;cursor:pointer;" onclick="location.href='admin-bookings.html'">
+      <h3 style="font-size:48px;margin-bottom:10px;">🎫</h3>
+      <h3 id="totalBookings">0</h3>
+      <p>Total Bookings</p>
+    </div>
+
+    <div class="exp-card" style="background:linear-gradient(135deg,#43e97b,#38f9d7);color:white;cursor:pointer;" onclick="location.href='admin-users.html'">
+      <h3 style="font-size:48px;margin-bottom:10px;">👥</h3>
+      <h3 id="totalUsers">0</h3>
+      <p>Total Users</p>
+    </div>
+
+  </div>
+</section>
+
+<script>
+// Check admin login
+if (localStorage.getItem("isAdminLoggedIn") !== "true") {
+  alert("Please login as admin");
+  window.location.href = "admin-login.html";
+}
+
+function adminLogout() {
+  if (confirm("Are you sure you want to logout?")) {
+    localStorage.removeItem("isAdminLoggedIn");
+    localStorage.removeItem("adminUsername");
+    alert("Logged out successfully");
+    window.location.href = "admin-login.html";
+  }
+}
+
+// Load stats
+async function loadStats() {
+  try {
+    const eventsRes = await fetch('api_get_events.php');
+    const eventsData = await eventsRes.json();
+    if (eventsData.success) {
+      document.getElementById('totalEvents').innerText = eventsData.events.length;
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+loadStats();
+</script>
+
+</body>
+</html>
